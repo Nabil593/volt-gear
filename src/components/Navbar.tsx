@@ -16,6 +16,7 @@ import {
   Info,
   Mail,
   Loader2,
+  ShieldAlert,
 } from "lucide-react";
 
 const Navbar = () => {
@@ -27,7 +28,10 @@ const Navbar = () => {
   const isLoggedIn = !!session;
   const userName = session?.user?.name || "User";
 
-  // Route Definitions
+  const isAdmin =
+    session?.user &&
+    ((session.user as any).role === "admin" || session.user.email === "admin@gmail.com");
+
   const loggedOutRoutes = [
     { name: "Explore", path: "/explore", icon: <Compass size={16} /> },
     { name: "About", path: "/about", icon: <Info size={16} /> },
@@ -46,7 +50,14 @@ const Navbar = () => {
     { name: "Contact", path: "/contact", icon: <Mail size={16} /> },
   ];
 
-  const activeRoutes = isLoggedIn ? loggedInRoutes : loggedOutRoutes;
+  let activeRoutes = isLoggedIn ? [...loggedInRoutes] : [...loggedOutRoutes];
+
+  if (isLoggedIn && isAdmin) {
+    activeRoutes = [
+      { name: "Admin", path: "/admin", icon: <ShieldAlert size={16} /> },
+      ...activeRoutes,
+    ];
+  }
 
   // Logout Function via Better-Auth
   const handleLogout = async () => {
@@ -62,7 +73,7 @@ const Navbar = () => {
   };
 
   return (
-    <nav className="fixed top-0 left-0 z-50 w-full border-b border-zinc-800/60 bg-[#121214]/70 backdrop-blur-xl shadow-sm shadow-black/20">
+    <nav className="fixed top-0 left-0 z-50 w-full border-b border-zinc-800/60 bg-[#101013] backdrop-blur-xl shadow-sm shadow-black/20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between">
           {/* Logo Section */}
