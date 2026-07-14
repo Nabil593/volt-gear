@@ -2,7 +2,8 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { authClient } from "@/lib/auth-client";
 import {
   Menu,
   X,
@@ -14,16 +15,19 @@ import {
   Compass,
   Info,
   Mail,
+  Loader2,
 } from "lucide-react";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
-  // Simulating authentication state based on requirements
-  // Change to 'true' to see the logged-in view with 5+ routes
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const pathname = usePathname();
+  const router = useRouter();
 
-  // Route Definitions based on rules
+  const { data: session, isPending } = authClient.useSession();
+  const isLoggedIn = !!session;
+  const userName = session?.user?.name || "User";
+
+  // Route Definitions
   const loggedOutRoutes = [
     { name: "Explore", path: "/explore", icon: <Compass size={16} /> },
     { name: "About", path: "/about", icon: <Info size={16} /> },
@@ -44,8 +48,21 @@ const Navbar = () => {
 
   const activeRoutes = isLoggedIn ? loggedInRoutes : loggedOutRoutes;
 
+  // Logout Function via Better-Auth
+  const handleLogout = async () => {
+    await authClient.signOut({
+      fetchOptions: {
+        onSuccess: () => {
+          setIsOpen(false);
+          router.push("/login");
+          router.refresh();
+        },
+      },
+    });
+  };
+
   return (
-    <nav className="sticky top-0 z-50 w-full border-b border-zinc-800/80 bg-[#09090b]/80 backdrop-blur-md">
+    <nav className="fixed top-0 left-0 z-50 w-full border-b border-zinc-800/60 bg-[#121214]/70 backdrop-blur-xl shadow-sm shadow-black/20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between">
           {/* Logo Section */}
@@ -86,14 +103,16 @@ const Navbar = () => {
           {/* Desktop Authentication Buttons */}
           <div className="hidden md:block">
             <div className="flex items-center gap-4">
-              {isLoggedIn ? (
+              {isPending ? (
+                <Loader2 size={16} className="animate-spin text-zinc-500" />
+              ) : isLoggedIn ? (
                 <div className="flex items-center gap-4">
                   <div className="flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900/50 px-3 py-1.5 text-xs font-medium text-zinc-300">
                     <User size={12} className="text-violet-400" />
-                    <span>Nabil</span>
+                    <span>{userName}</span>
                   </div>
                   <button
-                    onClick={() => setIsLoggedIn(false)}
+                    onClick={handleLogout}
                     className="inline-flex items-center gap-1.5 rounded-md border border-zinc-800 bg-zinc-900/30 px-3 py-1.5 text-xs font-medium text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-white"
                   >
                     <LogOut size={12} />
@@ -154,17 +173,18 @@ const Navbar = () => {
           })}
 
           <div className="border-t border-zinc-800/60 mt-4 pt-4 px-3">
-            {isLoggedIn ? (
+            {isPending ? (
+              <div className="flex justify-center py-2">
+                <Loader2 size={16} className="animate-spin text-zinc-500" />
+              </div>
+            ) : isLoggedIn ? (
               <div className="space-y-3">
                 <div className="flex items-center gap-2 text-sm font-medium text-zinc-300">
                   <User size={14} className="text-violet-400" />
-                  <span>Logged in as: Nabil</span>
+                  <span>Logged in as: {userName}</span>
                 </div>
                 <button
-                  onClick={() => {
-                    setIsLoggedIn(false);
-                    setIsOpen(false);
-                  }}
+                  onClick={handleLogout}
                   className="w-full flex items-center justify-center gap-2 rounded-md border border-zinc-800 bg-zinc-900/50 py-2 text-sm font-medium text-zinc-400 hover:text-white"
                 >
                   <LogOut size={14} />

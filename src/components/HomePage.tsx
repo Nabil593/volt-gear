@@ -13,7 +13,7 @@ const HomePage = () => {
   return (
     <div className="min-h-screen bg-[#09090b] text-zinc-100 antialiased selection:bg-violet-500/30">
       {/* 1. HERO SECTION (Height: 65vh - strictly within 60-70% requirement) */}
-      <section className="relative flex h-[65vh] items-center justify-center overflow-hidden border-b border-zinc-800 bg-gradient-to-b from-zinc-900/50 to-transparent px-4">
+      <section className="relative flex h-[80vh] items-center justify-center overflow-hidden border-b border-zinc-800 bg-gradient-to-b from-zinc-900/50 to-transparent px-4">
         <div className="absolute inset-0 bg-[linear-gradient(to_right,#1f1f23_1px,transparent_1px),linear-gradient(to_bottom,#1f1f23_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)]" />
 
         <div className="relative z-10 mx-auto max-auto max-w-3xl text-center">
